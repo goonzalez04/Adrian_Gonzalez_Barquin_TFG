@@ -24,6 +24,7 @@ def datos_a_mano(superficie, historial, n_campañas=1, beneficio_trigo=(0, 0, 0)
         abono_kg_ha=np.array([float(abono_trigo), 0.0]),
         cosecha_kg_ha=np.zeros((3, 2)),
         retorno_min=np.array([1, 4]),
+        familia=np.array([0, 1]),
     )
     parcelas = Parcelas(
         ids=[f"P{i}" for i in range(len(superficie))],

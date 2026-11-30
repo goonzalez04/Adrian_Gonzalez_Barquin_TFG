@@ -15,6 +15,7 @@ class Cultivos:
     abono_kg_ha: np.ndarray
     cosecha_kg_ha: np.ndarray
     retorno_min: np.ndarray
+    familia: np.ndarray
 
 
     @property
@@ -131,8 +132,13 @@ def cargar_datos(carpeta=pathlib.Path(__file__).resolve().parent.parent / "Datos
     es_cereal = (tabla_cultivos["familia"] == "cereal").to_numpy()
     es_leguminosa = (tabla_cultivos["familia"] == "leguminosa").to_numpy()
 
+    nombre_familia = tabla_cultivos["familia"].unique()
+    familia_a_numero = {familia: i for i, familia in enumerate(nombre_familia)}
+    familia = tabla_cultivos["familia"].map(familia_a_numero).to_numpy()
+
+
     cultivos = Cultivos(nombres, beneficio_ha, es_cereal, es_leguminosa,
-                    dosis, precio_semilla, stock, abono_kg_ha, cosecha_kg_ha, retorno_min)
+                dosis, precio_semilla, stock, abono_kg_ha, cosecha_kg_ha, retorno_min, familia)
 
 
     #Diccionario nombre -> numero, segun el orden en la tabla de cultivos

@@ -7,6 +7,7 @@ ES_CEREAL = np.array([True, True, False, False])
 ES_LEGUMINOSA = np.array([False, False, True, False])
 N_CULTIVOS = 4
 RETORNO_MIN = np.array([1, 1, 4, 1])                  # el titarro tarda 4 años en volver
+FAMILIA = np.array([0, 0, 1, 2])                      # trigo y cebada cereal, titarro leguminosa, barbecho
 
 
 # --- Cereal como mucho 2 años seguidos, leguminosa como mucho 1 ---
@@ -104,26 +105,34 @@ def test_explotacion_de_10_ha_o_menos_exenta_de_diversificacion():
 
 def test_titarro_a_los_2_años_es_una_violacion():
     secuencia = np.array([[2, 0, 2]])                 # titarro, trigo, titarro
-    assert retorno_minimo(secuencia, RETORNO_MIN) == 1
+    assert retorno_minimo(secuencia, RETORNO_MIN, FAMILIA) == 1
 
 
 def test_titarro_a_los_3_años_es_una_violacion():
     secuencia = np.array([[2, 0, 1, 2]])              # titarro, trigo, cebada, titarro
-    assert retorno_minimo(secuencia, RETORNO_MIN) == 1
+    assert retorno_minimo(secuencia, RETORNO_MIN, FAMILIA) == 1
 
 
 def test_titarro_a_los_4_años_se_permite():
     secuencia = np.array([[2, 0, 1, 0, 2]])
-    assert retorno_minimo(secuencia, RETORNO_MIN) == 0
+    assert retorno_minimo(secuencia, RETORNO_MIN, FAMILIA) == 0
 
 
 def test_cultivos_con_retorno_1_pueden_repetirse():
     # El trigo seguido no lo controla esta regla, sino la rotación PAC
     secuencia = np.array([[0, 0, 0]])
-    assert retorno_minimo(secuencia, RETORNO_MIN) == 0
+    assert retorno_minimo(secuencia, RETORNO_MIN, FAMILIA) == 0
 
 
 def test_retorno_no_cuenta_repeticiones_que_solo_estan_en_el_historial():
     # Los 3 años son historial: el plan aún no ha empezado
     secuencia = np.array([[2, 0, 2]])
-    assert retorno_minimo(secuencia, RETORNO_MIN, desde=3) == 0
+    assert retorno_minimo(secuencia, RETORNO_MIN, FAMILIA, desde=3) == 0
+
+
+def test_otra_leguminosa_antes_de_4_años_es_una_violacion():
+    # 0 = trigo, 1 = titarro, 2 = lentejas: titarro y lentejas son de la misma familia
+    retorno = np.array([1, 4, 4])
+    familia = np.array([0, 1, 1])
+    secuencia = np.array([[1, 0, 2]])                 # titarro, trigo, lentejas
+    assert retorno_minimo(secuencia, retorno, familia) == 1
