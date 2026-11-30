@@ -70,7 +70,7 @@ def evaluar_plan(plan, datos):
 
     # BCAM 7 de la PAC (modalidad A): rotación de cultivos y diversificación
     violaciones += rotacion_cultivos(secuencia, datos.parcelas.superficie, datos.cultivos.n, max_anios=2, desde=n_historial)
-    violaciones += retorno_minimo(secuencia, datos.cultivos.retorno_min, desde=n_historial)
+    violaciones += retorno_minimo(secuencia, datos.cultivos.retorno_min, datos.cultivos.familia, desde=n_historial)
     violaciones += diversificacion_pac(plan, datos.parcelas.superficie, datos.cultivos.n)
 
     return margenes, violaciones
@@ -105,7 +105,7 @@ def aptitud(plan, datos):
     violaciones = (repetir_familia_cultivo(secuencia, c.es_cereal, 3, n_historial)
                    + repetir_familia_cultivo(secuencia, c.es_leguminosa, 1, n_historial)
                    + rotacion_cultivos(secuencia, superficie, c.n, max_anios=2, desde=n_historial)
-                   + retorno_minimo(secuencia, c.retorno_min, desde=n_historial)
+                   + retorno_minimo(secuencia, c.retorno_min, c.familia, desde=n_historial)
                    + diversificacion_pac(poblacion, superficie, c.n))
 
     # Margen esperado, riesgo y penalización                            -> (I,)

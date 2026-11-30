@@ -60,9 +60,9 @@ def diversificacion_pac(plan, superficie, n_cultivos):
     return malas.sum(axis=-1)
 
 
-def retorno_minimo(secuencia, retorno_min, desde=0):
-    # Un cultivo no puede volver a la misma parcela hasta que pasen
-    # retorno_min años (titarro 4: si se siembra en 2026, no vuelve hasta 2030)
+def retorno_minimo(secuencia, retorno_min, familia, desde=0):
+    # Ningún cultivo de la misma familia puede volver a la parcela hasta que pasen
+    # retorno_min años (titarro 4: si se siembra en 2026, ninguna leguminosa hasta 2030)
     violaciones = 0
     for anio in range(desde, secuencia.shape[-1]):
         cultivo = secuencia[..., anio]
@@ -70,6 +70,6 @@ def retorno_minimo(secuencia, retorno_min, desde=0):
         for s in range(1, retorno_min.max()):
             if anio - s < 0:
                 break
-            repetido = secuencia[..., anio - s] == cultivo
+            repetido = familia[secuencia[..., anio - s]] == familia[cultivo]
             violaciones += (repetido & (s < espera)).sum(axis=-1)
     return violaciones
