@@ -1,0 +1,15 @@
+services:
+  bd:
+    image: postgis/postgis:17-3.5
+    container_name: rotacion-bd
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5433:5432"
+    volumes:
+      - datos_bd:/var/lib/postgresql/data
+
+volumes:
+  datos_bd:
