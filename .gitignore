@@ -1,3 +1,4 @@
 __pycache__/
 Datos/Parcelas/
 .pytest_cache/
+.env
