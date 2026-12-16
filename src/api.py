@@ -56,9 +56,10 @@ def web():
     return FileResponse(RUTA_WEB / "index.html")
 
 
-def calcular_plan(id_trabajo):
+def calcular_plan(id_trabajo, riesgo):
     try:
         datos = cargar_datos()
+        datos.riesgo = riesgo
         mejor, _ = optimizar(datos, n_reinicios=5)
 
         nombres = datos.cultivos.nombres
@@ -95,10 +96,10 @@ def calcular_plan(id_trabajo):
 
 
 @app.post("/optimizar")
-def optimizar_plan(tareas: BackgroundTasks):
+def optimizar_plan(tareas: BackgroundTasks, riesgo: float=0.5):
     id_trabajo = str(uuid.uuid4())
     trabajos[id_trabajo] = {"estado": "calculando"}
-    tareas.add_task(calcular_plan, id_trabajo)
+    tareas.add_task(calcular_plan, id_trabajo, riesgo)
     return {"id": id_trabajo}
 
 @app.get("/optimizar/{id_trabajo}")

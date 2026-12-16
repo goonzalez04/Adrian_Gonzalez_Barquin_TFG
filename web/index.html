@@ -244,7 +244,9 @@
             resultado.hidden = true;
             estado.textContent = "Calculando… puede tardar un par de minutos";
 
-            const respuesta = await fetch("/optimizar", { method: "POST" });
+            
+            const riesgo = 1 - document.getElementById("riesgo").value;
+            const respuesta = await fetch("/optimizar?riesgo=" + riesgo, { method: "POST" });
             const id = (await respuesta.json()).id;
 
             let trabajo = { estado: "calculando" };
