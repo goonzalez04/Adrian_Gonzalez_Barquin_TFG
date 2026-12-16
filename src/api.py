@@ -4,12 +4,14 @@ import numpy as np
 
 from fastapi import FastAPI, BackgroundTasks, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from datos import cargar_datos
 from algoritmo import optimizar, margenes_por_campaña, evaluar_plan
 
 app = FastAPI()
 RUTA_WEB = pathlib.Path(__file__).resolve().parent.parent / "web" 
+app.mount("/static", StaticFiles(directory=RUTA_WEB), name="static")
 RUTA_DATOS = pathlib.Path(__file__).resolve().parent.parent / "Datos"
 
 trabajos = {}

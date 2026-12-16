@@ -8,33 +8,81 @@
     <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 
-    <style>
-        /* Botón desactivado mientras se calcula el plan */
-        button:disabled {
-            background-color: #ccc;
-            color: #666;
-            cursor: wait;
-        }
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap">
+      
+    <link rel="stylesheet" href="/static/estilos.css">
 
-        .leyenda{
-            background: white;
-            padding: 6px 10px;
-            border-radius: 4px;
-            line-height: 20px;
-        }
 
-        .leyenda span {
-            display: inline-block;
-            width: 14px;
-            height: 14px;
-            margin-right: 6px;
-            vertical-align: middle;
-        }
-    </style>
+    
 </head>
+
+
 <body>
-    <h1>Planificador de rotación de cultivos</h1>
-    <div id="mapa" style="height: 600px;"></div>
+    
+    <header class="encabezado"> 
+        <h1>PLANIFICADOR DE ROTACIÓN DE CULTIVOS</h1>
+        <nav class="pestanias">
+            <button class="activo">Mapa</button>
+            <button>Cultivos</button>
+            <button>Mi explotación</button>
+            <button>Planes</button>
+        </nav>
+    </header>
+
+    <main class="contenido">
+        <section class="columna-mapa">
+            <div class="historial">
+                <h2>HISTORIAL DE CAMPAÑAS</h2>
+                <div class="campanias"> 
+                    <button>2024</button>
+                    <button>2025</button>
+                    <button class="activo">2026</button>
+                    <button id="boton-plan" hidden>Nuevo plan</button>
+                </div>
+            </div>
+            <div id="mapa"></div>
+        </section>
+
+        <aside class="panel">
+            <h2>MI EXPLOTACIÓN · CAMPAÑA 2026</h2>
+            
+
+            <div class="resumen">
+                <div class="tarjeta">
+                    <span class="numero" id="num-recintos">-</span>
+                    <span class="etiqueta">recintos</span>
+                </div>
+                <div class="tarjeta">
+                    <span class="numero" id="num-hectareas">-</span>
+                    <span class="etiqueta">sembradas</span>
+                </div>
+
+            </div>
+
+
+            <div>
+
+                <div class="Perfil-riesgo">
+                    <p>Riesgo del plan</p>
+                    <input type="range" id="riesgo" min="0" max="1" step="0.05" value="0.5">
+                    <div class="extremos">
+                        <span>Prudente</span>
+                        <span>Arriesgado</span>
+                    </div>
+                </div>
+
+                
+                
+
+
+            </div>
+            <button id="boton-optimizar">Calcular plan</button>
+            <p id="estado"></p>
+        </aside>
+    </main>
+
+
+    
     <script>
         const mapa = L.map('mapa').setView([42.367778, -4.026667], 15);
 
@@ -121,8 +169,8 @@
         
     </script>
 
-    <button id="boton-optimizar">Optimizar plan</button>
-    <p id="estado"></p>
+    
+    
 
     <div id="resultado" hidden>
         <h2>Resultado del plan</h2>
@@ -140,15 +188,19 @@
         </table>
     </div>
 
-    <h2>Cultivos</h2>
-    <table id="tabla-cultivos">
-        <thead>
-            <tr><th>Cultivo</th><th>Dosis (kg/ha)</th><th>Stock semilla (kg)</th></tr>
-        </thead>
-        <tbody></tbody>
-    </table>
+    
 
     <script>
+
+        // Mostrar el valor del deslizador de riesgo
+        const deslizador = document.getElementById("riesgo");
+        const valorRiesgo = document.getElementById("valor-riesgo");
+
+        deslizador.addEventListener("input", function () {
+            valorRiesgo.textContent = deslizador.value;
+        });
+
+
         // Tabla de cultivos, al abrir la página
         async function cargarCultivos() {
             const respuesta = await fetch("/cultivos");
@@ -160,6 +212,21 @@
                 fila.innerHTML = `<td>${c.nombre}</td><td>${c.dosis_kg_ha}</td><td>${c.stock_semilla_kg}</td>`;
                 cuerpo.appendChild(fila);
             }
+        }
+
+        // Tarjetas del panel: número de recintos y superficie total
+        async function cargarResumen() {
+            const respuesta = await fetch("/parcelas");
+            const parcelas = await respuesta.json();
+
+            let total = 0;
+            for (const p of parcelas) {
+                total += p.superficie_ha;
+            }
+
+            document.getElementById("num-recintos").textContent = parcelas.length;
+            document.getElementById("num-hectareas").textContent =
+                total.toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " ha";
         }
 
         // Pausa de "ms" milisegundos dentro de una función async
@@ -232,9 +299,11 @@
             });
 
             document.getElementById("resultado").hidden = false;
+            document.getElementById("boton-plan").hidden = false;
         }
 
-        cargarCultivos();
+        
+        cargarResumen();
         document.getElementById("boton-optimizar").addEventListener("click", optimizar);
     </script>
 </body>
