@@ -53,7 +53,7 @@ def parcelas():
 
 @app.get("/")
 def web():
-    return FileResponse(RUTA_WEB / "index.html")
+    return FileResponse(RUTA_WEB / "mapa.html")
 
 
 def calcular_plan(id_trabajo, riesgo):

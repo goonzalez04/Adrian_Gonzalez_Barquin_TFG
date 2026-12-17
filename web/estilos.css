@@ -178,6 +178,36 @@ button:disabled {
     cursor: pointer;
 }
 
+/* ===== Diagrama de barras de los cultivos ===== */ 
+.fila-cultivo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    
+}
+
+.nombre-cultivo { width: 92px; }
+
+.superficie {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+#barras {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.barra {
+    height: 16px;
+    border-radius: 4px;
+}
+
+
+
+
 .extremos {
     
     display: flex;
