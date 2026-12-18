@@ -1,0 +1,251 @@
+/* ==== Tipo de letra ====*/
+body {
+    margin: 0;
+    font-family: "Inter", Arial, sans-serif;
+    color: #1A1A1A;
+}
+
+
+/* ===== Botones ===== */
+
+button {
+    font-family: inherit;
+    font-size: 18px;
+    background: white;
+    border: 1px solid #D9D9D9;
+    border-radius: 6px;
+    padding: 10px 20px;
+    cursor: pointer;
+}
+
+/* Pestaña o campaña seleccionada */
+button.activo {
+    background: #1A1A1A;
+    color: white;
+}
+
+/* "Calcular plan": ocupa todo el ancho del panel */
+#boton-optimizar {
+    width: 100%;
+    margin-top: 24px;
+}
+
+/* Botón desactivado mientras se calcula el plan (al final para que gane) */
+button:disabled {
+    background-color: #ccc;
+    color: #666;
+    cursor: wait;
+}
+
+
+/* ===== Encabezado ===== */
+
+.encabezado {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 24px;
+    border-bottom: 1px solid #D9D9D9;
+}
+/* Título de la aplicación */
+.encabezado h1 {
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0;
+}
+
+
+
+/* Pestañas: pegadas a la derecha */
+.pestanias {
+    margin-left: auto;
+    display: flex;
+    gap: 8px;
+}
+
+/* Pestañas sin pulsar: solo texto, sin borde */
+.pestanias button {
+    border: none;
+}
+
+
+/* ===== Contenido: izquierda (historial + mapa) y panel ===== */
+
+.contenido {
+    display: flex;
+    gap: 24px;
+    padding: 24px;
+}
+
+/* ==== Tamaño del texto del contenido ==== */
+.contenido h2 {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+}
+
+
+
+
+
+/* Botones de año del historial */
+.campanias button {
+    font-weight: 600;
+}
+
+
+/* ===== Historial y mapa ===== */
+
+.campanias {
+    display: flex;
+    gap: 12px;
+}
+
+#mapa {
+    width: 100%;
+    height: 777px;
+}
+
+
+/* Columna del mapa: historial arriba, mapa debajo */
+.columna-mapa {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.historial {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* ===== Leyenda del mapa ===== */
+
+.leyenda {
+    background: white;
+    padding: 6px 10px;
+    border-radius: 4px;
+    line-height: 20px;
+}
+
+/* Cuadradito de color de cada cultivo */
+.leyenda span {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+
+/* ===== Panel de la explotación ===== */
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    width: 556px;
+    background: #F5F5F5;
+    padding: 24px;
+    gap: 24px;
+}
+
+/* Tarjetas de recintos y hectáreas */
+.resumen {
+    display: flex;
+    gap: 16px;
+}
+
+
+#zona-plan {
+    margin-top: auto;
+}
+
+/* ==== Deslizable ==== */
+#riesgo {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: #D9D9D9;
+    border-radius: 2px;
+    margin: 12px 0;
+}
+
+/* El círculo (Chrome y Edge) */
+#riesgo::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #1A1A1A;
+    cursor: pointer;
+}
+
+/* ===== Diagrama de barras de los cultivos ===== */ 
+.fila-cultivo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    
+}
+
+.nombre-cultivo { width: 92px; }
+
+.superficie {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+#barras {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.barra {
+    height: 16px;
+    border-radius: 4px;
+}
+
+
+
+
+.extremos {
+    
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+}
+
+.tarjeta {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 20px;
+    background: white;
+    border: 1px solid #D9D9D9;
+    border-radius: 6px;
+}
+
+.tarjeta[hidden]{
+    display: none;
+}
+
+.numero {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.etiqueta {
+    font-size: 15px;
+    color: #555555;
+}
+
+
+#estado:empty {
+    display: none;
+}

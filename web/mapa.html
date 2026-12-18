@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Planificador de rotación de cultivos</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap">
+      
+    <link rel="stylesheet" href="/static/estilos.css">
+
+
+    
+</head>
+
+
+<body>
+    
+    <header class="encabezado"> 
+        <h1>PLANIFICADOR DE ROTACIÓN DE CULTIVOS</h1>
+        <nav class="pestanias">
+            <button class="activo">Mapa</button>
+            <button>Cultivos</button>
+            <button>Mi explotación</button>
+            <button>Planes</button>
+        </nav>
+    </header>
+
+    <main class="contenido">
+        <section class="columna-mapa">
+            <div class="historial">
+                <h2>HISTORIAL DE CAMPAÑAS</h2>
+                <div class="campanias"> 
+                    <button id="boton-2024" onclick="mostrarAnio(0)">2024</button>
+                    <button id="boton-2025" onclick="mostrarAnio(1)">2025</button>
+                    <button id="boton-2026" onclick="mostrarAnio(2)">2026</button>
+                    <button id="boton-plan" onclick="mostrarPlan()">Nuevo plan</button>
+                </div>
+            </div>
+            <div id="mapa"></div>
+        </section>
+
+        <aside class="panel">
+            <h2>MI EXPLOTACIÓN · CAMPAÑA 2026</h2>
+            
+
+            <div class="resumen">
+                <div class="tarjeta">
+                    <span class="numero" id="num-recintos">-</span>
+                    <span class="etiqueta">recintos</span>
+                </div>
+                <div class="tarjeta">
+                    <span class="numero" id="num-hectareas">-</span>
+                    <span class="etiqueta">en propiedad</span>
+                </div>
+
+            </div>
+
+            <div class="superficie">
+                <h2>SUPERFICIE POR CULTIVO</h2>
+                <div id="barras"></div>
+            </div>
+
+
+            <div class="tarjeta" id="tarjeta-margen" hidden>
+                <span class="numero" id="margen-esperado">-</span>
+                <span class="etiqueta">margen esperado 2027</span>
+            </div>
+
+            
+            <div id="zona-plan" hidden>
+
+                <div class="Perfil-riesgo">
+                    <p>Riesgo del plan</p>
+                    <input type="range" id="riesgo" min="0" max="1" step="0.05" value="0.5">
+                    <div class="extremos">
+                        <span>Prudente</span>
+                        <span>Arriesgado</span>
+                    </div>
+                </div>
+
+                
+                <button id="boton-optimizar">Calcular plan</button>
+                <p id="estado"></p>
+            </div>
+
+
+        </aside>
+    </main>
+
+
+
+    <script src="/static/mapa.js"></script>
+
+</body>
+</html>
