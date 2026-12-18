@@ -37,7 +37,7 @@
                     <button id="boton-2024" onclick="mostrarAnio(0)">2024</button>
                     <button id="boton-2025" onclick="mostrarAnio(1)">2025</button>
                     <button id="boton-2026" onclick="mostrarAnio(2)">2026</button>
-                    <button id="boton-plan" hidden>Nuevo plan</button>
+                    <button id="boton-plan" onclick="mostrarPlan()">Nuevo plan</button>
                 </div>
             </div>
             <div id="mapa"></div>
@@ -65,44 +65,33 @@
             </div>
 
 
-            
-
-            <div class="Perfil-riesgo">
-                <p>Riesgo del plan</p>
-                <input type="range" id="riesgo" min="0" max="1" step="0.05" value="0.5">
-                <div class="extremos">
-                    <span>Prudente</span>
-                    <span>Arriesgado</span>
-                </div>
+            <div class="tarjeta" id="tarjeta-margen" hidden>
+                <span class="numero" id="margen-esperado">-</span>
+                <span class="etiqueta">margen esperado 2027</span>
             </div>
 
-                
-                
-
-
             
-            <button id="boton-optimizar">Calcular plan</button>
-            <p id="estado"></p>
+            <div id="zona-plan" hidden>
+
+                <div class="Perfil-riesgo">
+                    <p>Riesgo del plan</p>
+                    <input type="range" id="riesgo" min="0" max="1" step="0.05" value="0.5">
+                    <div class="extremos">
+                        <span>Prudente</span>
+                        <span>Arriesgado</span>
+                    </div>
+                </div>
+
+                
+                <button id="boton-optimizar">Calcular plan</button>
+                <p id="estado"></p>
+            </div>
+
+
         </aside>
     </main>
 
 
-
-    <div id="resultado" hidden>
-        <h2>Resultado del plan</h2>
-        <p>Margen esperado del año 1: <span id="margen"></span> €</p>
-        <p>Reglas incumplidas: <span id="violaciones"></span></p>
-
-        <table id="tabla-hectareas">
-            <thead><tr><th>Cultivo</th><th>Hectáreas (año 1)</th></tr></thead>
-            <tbody></tbody>
-        </table>
-
-        <table id="tabla-plan">
-            <thead><tr><th>Parcela</th><th>Superficie (ha)</th><th>Año 1</th><th>Año 2</th><th>Año 3</th></tr></thead>
-            <tbody></tbody>
-        </table>
-    </div>
 
     <script src="/static/mapa.js"></script>
 

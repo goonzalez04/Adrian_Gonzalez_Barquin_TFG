@@ -60,6 +60,8 @@
 
     let capaRecintos;
 
+    let ultimoPlan;
+
     async function cargarRecintos() {
         const respuesta = await fetch("/recintos");
         const geojson = await respuesta.json();
@@ -72,27 +74,12 @@
         controlCapas.addOverlay(capaRecintos, "Mis parcelas");
         mapa.fitBounds(capaRecintos.getBounds())
             
-            
+        mostrarAnio(2);
     }
 
 cargarRecintos()    
 
 
-    
-
-
-        // Tabla de cultivos, al abrir la página
-    async function cargarCultivos() {
-        const respuesta = await fetch("/cultivos");
-        const cultivos = await respuesta.json();
-
-        const cuerpo = document.querySelector("#tabla-cultivos tbody");
-        for (const c of cultivos) {
-            const fila = document.createElement("tr");
-            fila.innerHTML = `<td>${c.nombre}</td><td>${c.dosis_kg_ha}</td><td>${c.stock_semilla_kg}</td>`;
-            cuerpo.appendChild(fila);
-        }
-    }
 
     // Funcion para quitar todos los botones activos cuando se reinicie la apliacion.
     function quitarBotonesActivos() {
@@ -126,10 +113,9 @@ cargarRecintos()
     async function optimizar() {
         const boton = document.getElementById("boton-optimizar");
         const estado = document.getElementById("estado");
-        const resultado = document.getElementById("resultado");
+        
 
         boton.disabled = true;
-        resultado.hidden = true;
         estado.textContent = "Calculando… puede tardar un par de minutos";
 
             
@@ -147,65 +133,32 @@ cargarRecintos()
             estado.textContent = "Error: " + trabajo.detalle;
         } else {
             estado.textContent = "";
-            mostrarResultado(trabajo);
+            ultimoPlan = trabajo;
+            mostrarPlan();
         }
         boton.disabled = false;
     }
 
-    // Pinta el margen, las hectáreas por cultivo y el plan de cada parcela
-    function mostrarResultado(trabajo) {
-        document.getElementById("margen").textContent = trabajo.margen_esperado;
-        document.getElementById("violaciones").textContent = trabajo.violaciones;
-
-        const cuerpoHa = document.querySelector("#tabla-hectareas tbody");
-        cuerpoHa.innerHTML = "";
-        for (const [cultivo, ha] of Object.entries(trabajo.hectareas)) {
-            const fila = document.createElement("tr");
-            fila.innerHTML = `<td>${cultivo}</td><td>${ha}</td>`;
-            cuerpoHa.appendChild(fila);
-        }
-
-        const cuerpoPlan = document.querySelector("#tabla-plan tbody");
-        cuerpoPlan.innerHTML = "";
-        for (const p of trabajo.plan) {
-            const fila = document.createElement("tr");
-            fila.innerHTML = `<td>${p.id}</td><td>${p.superficie_ha}</td>` +
-                             `<td>${p.cultivos[0]}</td><td>${p.cultivos[1]}</td><td>${p.cultivos[2]}</td>`;
-            cuerpoPlan.appendChild(fila);
-        }
 
 
-        planPorId = {}
-        for (const p of trabajo.plan){
-            planPorId[p.id] = p
-        }
-
-        capaRecintos.eachLayer(capa => {
-            const id = capa.feature.properties.id;
-            const p = planPorId[id];
-
-            capa.setStyle({ fillColor: COLORES[p.cultivos[0]], fillOpacity: 0.7 });
-                
-        });
-
-        document.getElementById("resultado").hidden = false;
-        document.getElementById("boton-plan").hidden = false;
-    }
-
-
+    // Funcion que muestra en la parte de la derecha los datos de cada año.
     async function mostrarAnio(indice){
 
         quitarBotonesActivos();
 
         document.getElementById("boton-" + (2024 + indice)).classList.add("activo");
+        document.getElementById("zona-plan").hidden = true;
+        document.getElementById("tarjeta-margen").hidden = true
         
         const respuesta = await fetch("/parcelas");
         const parcelas = await respuesta.json();
         const hectareas = {};
+        const cultivoPorId = {};
         let total = 0;
 
         for (const p of parcelas){
             const cultivo = p.historial[indice]
+            cultivoPorId[p.id] = cultivo;
             if (hectareas[cultivo] === undefined){
                 hectareas[cultivo] = 0;
             }
@@ -224,10 +177,69 @@ cargarRecintos()
                     <div class="barra" style="width: ${porcentaje}%; background: ${COLORES[cultivo]};"></div>
                     <span style="margin-left: auto; width: 96px; text-align: right;">${ha} ha</span>
                 </div>`;
-        }   
+        }
+        
+        capaRecintos.eachLayer(capa => {
+            const id = capa.feature.properties.id;
+            capa.setStyle({ fillColor: COLORES[cultivoPorId[id]], fillOpacity: 0.7 });
+        });
+    }
+
+
+    async function mostrarPlan() {
+        quitarBotonesActivos();
+        document.getElementById("boton-plan").classList.add("activo");
+        document.getElementById("zona-plan").hidden = false;
+        
+
+        const contenedor = document.getElementById("barras");
+        contenedor.innerHTML = "";
+
+        if (ultimoPlan === undefined) {
+            capaRecintos.eachLayer( capa => {
+                capa.setStyle({fillColor: "gray", fillOpacity:0.5});
+            });
+            document.getElementById("tarjeta-margen").hidden = true
+            return
+        }
+
+        const cultivoPorId = {};
+        for (const p of ultimoPlan.plan) {
+            cultivoPorId[p.id] = p.cultivos[0];
+        }
+
+        capaRecintos.eachLayer(capa => {
+            const id = capa.feature.properties.id;
+            capa.setStyle({ fillColor: COLORES[cultivoPorId[id]], fillOpacity: 0.7 });
+        });
+
+        const hectareas = ultimoPlan.hectareas;
+        let total = 0;
+        for (const cultivo in hectareas) {
+            total += hectareas[cultivo];
+        }
+
+        for (const cultivo in hectareas) {
+            if (hectareas[cultivo] === 0) {
+                continue;
+            }
+            const porcentaje = hectareas[cultivo] / total * 100;
+            const ha = hectareas[cultivo].toLocaleString("es-ES", { maximumFractionDigits: 1 });
+            contenedor.innerHTML += `
+                <div class="fila-cultivo">
+                    <span class="nombre-cultivo">${cultivo}</span>
+                    <div class="barra" style="width: ${porcentaje}%; background: ${COLORES[cultivo]};"></div>
+                    <span style="margin-left: auto; width: 96px; text-align: right;">${ha} ha</span>
+                </div>`;
+        }
+
+        const margen = ultimoPlan.margen_esperado.toLocaleString("es-ES", { maximumFractionDigits: 0 });
+        document.getElementById("margen-esperado").textContent = margen + " €";
+        document.getElementById("tarjeta-margen").hidden = false;
+        
     }
 
       
     cargarResumen();
-    mostrarAnio(2); 
+    
     document.getElementById("boton-optimizar").addEventListener("click", optimizar);
