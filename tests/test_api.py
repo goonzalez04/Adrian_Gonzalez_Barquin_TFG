@@ -44,6 +44,11 @@ def test_optimizar_con_id_que_no_existe_da_404():
     assert respuesta.status_code == 404
 
 
+def test_excel_de_un_plan_que_no_existe_da_404():
+    respuesta = cliente.get("/optimizar/no-existe/excel")
+    assert respuesta.status_code == 404
+
+
 def test_recintos_toene_un_contorno_por_parcela():
     respuesta = cliente.get("/recintos")
     assert respuesta.status_code == 200
