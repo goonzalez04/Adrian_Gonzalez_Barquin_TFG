@@ -3,11 +3,12 @@ import uuid
 import numpy as np
 
 from fastapi import FastAPI, BackgroundTasks, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from datos import cargar_datos
 from algoritmo import optimizar, margenes_por_campaña, evaluar_plan
+from exportar import plan_a_excel
 
 app = FastAPI()
 RUTA_WEB = pathlib.Path(__file__).resolve().parent.parent / "web" 
@@ -107,6 +108,17 @@ def estado_plan(id_trabajo: str):
     if id_trabajo not in trabajos:
         raise HTTPException(status_code=404, detail="Trabajo no encontrado")
     return trabajos[id_trabajo]
+
+@app.get("/optimizar/{id_trabajo}/excel")
+def descargar_excel(id_trabajo: str):
+    trabajo = trabajos.get(id_trabajo)
+    if trabajo is None or trabajo["estado"] != "terminado":
+        raise HTTPException(status_code=404, detail="Plan no disponible")
+
+    return StreamingResponse(
+        plan_a_excel(trabajo),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="plan_cultivos.xlsx"'})   
 
 
 

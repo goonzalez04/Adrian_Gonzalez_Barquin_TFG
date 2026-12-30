@@ -133,6 +133,7 @@ cargarRecintos()
             estado.textContent = "Error: " + trabajo.detalle;
         } else {
             estado.textContent = "";
+            trabajo.id = id;
             ultimoPlan = trabajo;
             mostrarPlan();
         }
@@ -236,6 +237,7 @@ cargarRecintos()
         const margen = ultimoPlan.margen_esperado.toLocaleString("es-ES", { maximumFractionDigits: 0 });
         document.getElementById("margen-esperado").textContent = margen + " €";
         document.getElementById("tarjeta-margen").hidden = false;
+        document.getElementById("boton-excel").hidden = false;
         
     }
 
@@ -243,3 +245,7 @@ cargarRecintos()
     cargarResumen();
     
     document.getElementById("boton-optimizar").addEventListener("click", optimizar);
+
+    document.getElementById("boton-excel").addEventListener("click", () => {
+        window.location.href = "/optimizar/" + ultimoPlan.id + "/excel";
+    });
